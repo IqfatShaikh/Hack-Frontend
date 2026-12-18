@@ -1,0 +1,53 @@
+:root {
+  /* Typography Stacks (Outfit Display + Plus Jakarta Sans UI + JetBrains Mono Telemetry) */
+  --font-inter: var(--font-jakarta-google), 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-poppins: var(--font-outfit-google), 'Outfit', var(--font-jakarta-google), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-google), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Legacy CSS var aliases preserved cleanly */
+  --font-jakarta: var(--font-inter);
+  --font-space: var(--font-poppins);
+
+  /* Google Stitch AQUANEX Brand & Surface Palette */
+  --aqx-primary: #0B2545;
+  --aqx-on-primary: #FFFFFF;
+  --aqx-primary-container: #D5E3FF;
+  --aqx-secondary: #134074;
+  --aqx-on-secondary: #FFFFFF;
+  --aqx-secondary-container: #EBF1FF;
+  --aqx-accent: #5B9BD5;
+  --aqx-on-accent: #0B1C30;
+  --aqx-accent-container: #CFE5FF;
+
+  --aqx-surface: #F4F8FC;
+  --aqx-surface-low: #EAF1FF;
+  --aqx-surface-lowest: #FFFFFF;
+  --aqx-surface-variant: #DCEAF7;
+  --aqx-on-surface: #0B1C30;
+  --aqx-on-surface-variant: #38485D;
+  --aqx-outline: #68788F;
+  --aqx-outline-variant: #B7C8E1;
+
+  /* Semantic Status Colors */
+  --aqx-success: #16A34A;
+  --aqx-success-container: #DCFCE7;
+  --aqx-on-success-container: #14532D;
+  --aqx-warning: #F59E0B;
+  --aqx-warning-container: #FEF3C7;
+  --aqx-on-warning-container: #78350F;
+  --aqx-critical: #DC2626;
+  --aqx-critical-container: #FEE2E2;
+  --aqx-on-critical-container: #7F1D1D;
+
+  /* Elevation & Shadows */
+  --aqx-bg-gradient: #F4F8FC;
+  --aqx-border-subtle: #B7C8E1;
+  --aqx-shadow-card: 0 4px 16px -2px rgba(11, 37, 69, 0.06);
+  --aqx-shadow-elevated: 0 10px 28px -6px rgba(11, 37, 69, 0.12);
+
+  /* Radii */
+  --aqx-radius-sm: 4px;
+  --aqx-radius-md: 8px;
+  --aqx-radius-lg: 12px;
+  --aqx-radius-xl: 16px;
+}
