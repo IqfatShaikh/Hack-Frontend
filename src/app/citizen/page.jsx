@@ -60,45 +60,68 @@ function CitizenOverviewContent() {
     if (!isAuthenticated) return;
     setState((prev) => toLoadingState(prev));
     try {
-      const [overviewRes, incidentsRes, waterRes, monitoringRes] = await Promise.all([
+      const [overviewRes, incidentsRes, waterRes, monitoringRes] = await Promise.allSettled([
         analyticsService.getCitizenOverview(),
-        incidentService.listIncidents(),
-        analyticsService.getCitizenLocalityWater().catch(() => null),
-        sensorService.getMonitoringOverview().catch(() => null),
+        incidentService.listIncidents({ limit: 15 }),
+        analyticsService.getCitizenLocalityWater(),
+        sensorService.getMonitoringOverview(),
       ]);
 
-      const overview = overviewRes?.data || {};
-      const incidents = (incidentsRes?.data?.incidents || []).map(normalizeCitizenIncident);
-      const latestIncidentId = incidents[0]?.id;
-      const latestDetail = latestIncidentId
-        ? await incidentService.getIncidentById(latestIncidentId).catch(() => null)
-        : null;
-
-      let nearbyReports = [];
-      const centerLat = Number(incidents[0]?.latitude);
-      const centerLng = Number(incidents[0]?.longitude);
-      if (Number.isFinite(centerLat) && Number.isFinite(centerLng) && (centerLat !== 0 || centerLng !== 0)) {
-        const nearbyRes = await incidentService
-          .getNearbyIncidents({ latitude: centerLat, longitude: centerLng, radiusKm: 10, limit: 3 })
-          .catch(() => null);
-        nearbyReports = nearbyRes?.data?.incidents || [];
+      if (overviewRes.status === 'rejected' && incidentsRes.status === 'rejected') {
+        throw overviewRes.reason;
       }
+
+      const overview = overviewRes.status === 'fulfilled' ? overviewRes.value?.data || {} : {};
+      const incidents =
+        incidentsRes.status === 'fulfilled'
+          ? (incidentsRes.value?.data?.incidents || []).map(normalizeCitizenIncident)
+          : [];
 
       refreshUnreadCount();
 
-      setState(
-        toSuccessState(
-          {
-            overview,
-            incidents,
-            latestIncident: latestDetail?.data?.incident || incidents[0] || null,
-            waterSummary: waterRes?.data || null,
-            monitoringSummary: monitoringRes?.data || null,
-            nearbyReports,
-          },
-          { source: DATA_SOURCE.LIVE_API }
-        )
-      );
+      const basePayload = {
+        overview,
+        incidents,
+        latestIncident: incidents[0] || null,
+        waterSummary: waterRes.status === 'fulfilled' ? waterRes.value?.data || null : null,
+        monitoringSummary:
+          monitoringRes.status === 'fulfilled' ? monitoringRes.value?.data || null : null,
+        nearbyReports: [],
+      };
+
+      setState(toSuccessState(basePayload, { source: DATA_SOURCE.LIVE_API }));
+
+      const latestIncidentId = incidents[0]?.id;
+      const centerLat = Number(incidents[0]?.latitude);
+      const centerLng = Number(incidents[0]?.longitude);
+      const hasCoords =
+        Number.isFinite(centerLat) &&
+        Number.isFinite(centerLng) &&
+        (centerLat !== 0 || centerLng !== 0);
+
+      if (latestIncidentId || hasCoords) {
+        const [latestDetail, nearbyRes] = await Promise.all([
+          latestIncidentId
+            ? incidentService.getIncidentById(latestIncidentId).catch(() => null)
+            : Promise.resolve(null),
+          hasCoords
+            ? incidentService
+                .getNearbyIncidents({ latitude: centerLat, longitude: centerLng, radiusKm: 10, limit: 3 })
+                .catch(() => null)
+            : Promise.resolve(null),
+        ]);
+
+        setState((prev) =>
+          toSuccessState(
+            {
+              ...(prev.data || basePayload),
+              latestIncident: latestDetail?.data?.incident || incidents[0] || null,
+              nearbyReports: nearbyRes?.data?.incidents || [],
+            },
+            { source: DATA_SOURCE.LIVE_API }
+          )
+        );
+      }
     } catch (err) {
       setState((prev) => toErrorState(err, prev));
     }

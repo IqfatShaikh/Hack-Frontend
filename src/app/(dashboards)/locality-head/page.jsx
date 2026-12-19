@@ -65,27 +65,42 @@ function LocalityHeadOverviewContent() {
         membersRes,
         sensorsRes,
         alertsRes,
-      ] = await Promise.all([
+      ] = await Promise.allSettled([
         analyticsService.getLocalityOverview(),
         analyticsService.getLocalityIncidents(),
         incidentService.listIncidents({ limit: 8 }),
         assignmentService.listAssignments(),
         localityId
-          ? userService.getLocalityMembers(localityId).catch(() => ({ data: { users: [] } }))
+          ? userService.getLocalityMembers(localityId)
           : Promise.resolve({ data: { users: [] } }),
-        sensorService.listSensors().catch(() => ({ data: { sensors: [] } })),
-        sensorService.listSensorAlerts({ limit: 20 }).catch(() => ({ data: { alerts: [] } })),
+        sensorService.listSensors(),
+        sensorService.listSensorAlerts({ limit: 20 }),
       ]);
 
-      const overview = overviewRes?.data?.summary || {};
-      const incidentStats = incidentStatsRes?.data || {};
-      const incidents = (incidentsRes?.data?.incidents || [])
-        .map(normalizeLocalityIncident)
-        .filter(Boolean);
-      const assignments = assignmentsRes?.data?.assignments || [];
-      const members = membersRes?.data?.users || [];
-      const sensors = sensorsRes?.data?.sensors || [];
-      const alerts = alertsRes?.data?.alerts || [];
+      if (overviewRes.status === 'rejected' && incidentsRes.status === 'rejected') {
+        throw overviewRes.reason;
+      }
+
+      const overview =
+        overviewRes.status === 'fulfilled' ? overviewRes.value?.data?.summary || {} : {};
+      const incidentStats =
+        incidentStatsRes.status === 'fulfilled' ? incidentStatsRes.value?.data || {} : {};
+      const incidents =
+        incidentsRes.status === 'fulfilled'
+          ? (incidentsRes.value?.data?.incidents || [])
+              .map(normalizeLocalityIncident)
+              .filter(Boolean)
+          : [];
+      const assignments =
+        assignmentsRes.status === 'fulfilled'
+          ? assignmentsRes.value?.data?.assignments || []
+          : [];
+      const members =
+        membersRes.status === 'fulfilled' ? membersRes.value?.data?.users || [] : [];
+      const sensors =
+        sensorsRes.status === 'fulfilled' ? sensorsRes.value?.data?.sensors || [] : [];
+      const alerts =
+        alertsRes.status === 'fulfilled' ? alertsRes.value?.data?.alerts || [] : [];
 
       setState({
         status: DATA_STATUS.SUCCESS,
@@ -102,7 +117,7 @@ function LocalityHeadOverviewContent() {
         },
         lastUpdatedAt: new Date().toISOString(),
       });
-      await refreshUnreadCount();
+      refreshUnreadCount();
     } catch (err) {
       setState((prev) => toErrorState(err, prev));
     }

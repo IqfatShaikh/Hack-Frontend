@@ -67,74 +67,81 @@ const INITIAL_DATA = {
 
 export default function AdminOverviewPage() {
   const { isAuthenticated } = useAdminAuth();
-  const [state, setState] = useState(() => createInitialDataState(INITIAL_DATA));
+  const [state, setState] = useState(() =>
+    createInitialDataState({ data: INITIAL_DATA, source: DATA_SOURCE.LIVE_API })
+  );
 
   const loadDashboard = useCallback(async () => {
     setState((prev) => toLoadingState(prev));
     try {
-      const results = await Promise.allSettled([
+      const coreResults = await Promise.allSettled([
         analyticsService.getAdminOverview(),
         analyticsService.getAdminIncidents({ bucket: 'week' }),
         analyticsService.getAdminLocalities(),
-        analyticsService.getAdminWater(),
         analyticsService.getAdminTrends({ bucket: 'day' }),
-        userService.listUsers(),
-        incidentService.listIncidents({ limit: 30 }),
-        assignmentService.listAssignments({ limit: 40 }),
-        tankerService.listBookings(),
-        sensorService.getMonitoringActivity({ limit: 15 }),
-        aiAnalysisService.listAnalyses({ reviewStatus: 'PENDING' }),
-        analyticsService.getSystemReadiness(),
       ]);
 
-      const [
-        ovRes,
-        incAnaRes,
-        locCmpRes,
-        waterRes,
-        trendsRes,
-        usersRes,
-        incRes,
-        asgRes,
-        bkRes,
-        actRes,
-        aiRes,
-        readyRes,
-      ] = results;
+      const [ovRes, incAnaRes, locCmpRes, trendsRes] = coreResults;
 
       if (ovRes.status === 'rejected') {
         throw ovRes.reason;
       }
 
-      const nextData = {
+      const stageOneData = {
+        ...INITIAL_DATA,
         overview: ovRes.value?.data?.summary || null,
         incidentAnalytics: incAnaRes.status === 'fulfilled' ? incAnaRes.value?.data : null,
         localityComparison:
           locCmpRes.status === 'fulfilled' ? locCmpRes.value?.data?.localities || [] : [],
-        waterAnalytics: waterRes.status === 'fulfilled' ? waterRes.value?.data : null,
         trends: trendsRes.status === 'fulfilled' ? trendsRes.value?.data : null,
-        users: usersRes.status === 'fulfilled' ? usersRes.value?.data?.users || [] : [],
-        incidents:
-          incRes.status === 'fulfilled'
-            ? (incRes.value?.data?.incidents || []).map(normalizeAdminIncident)
-            : [],
-        assignments:
-          asgRes.status === 'fulfilled' ? asgRes.value?.data?.assignments || [] : [],
-        bookings: bkRes.status === 'fulfilled' ? bkRes.value?.data?.bookings || [] : [],
-        activity: actRes.status === 'fulfilled' ? actRes.value?.data?.activity || [] : [],
-        pendingAi: aiRes.status === 'fulfilled' ? aiRes.value?.data?.analyses || [] : [],
-        readiness: readyRes.status === 'fulfilled' ? readyRes.value?.data : null,
       };
 
       setState({
         status: DATA_STATUS.SUCCESS,
-        source: DATA_SOURCE.LIVE,
-        data: nextData,
+        source: DATA_SOURCE.LIVE_API,
+        data: stageOneData,
         error: null,
         lastUpdated: new Date().toISOString(),
       });
+
+      const secondaryResults = await Promise.allSettled([
+        analyticsService.getAdminWater(),
+        userService.listUsers(),
+        incidentService.listIncidents({ limit: 20 }),
+        assignmentService.listAssignments({ limit: 25 }),
+        tankerService.listBookings({ limit: 20 }),
+        sensorService.getMonitoringActivity({ limit: 12 }),
+        aiAnalysisService.listAnalyses({ reviewStatus: 'PENDING' }),
+        analyticsService.getSystemReadiness(),
+      ]);
+
+      const [waterRes, usersRes, incRes, asgRes, bkRes, actRes, aiRes, readyRes] =
+        secondaryResults;
+
+      setState((prev) => ({
+        ...prev,
+        status: DATA_STATUS.SUCCESS,
+        source: DATA_SOURCE.LIVE_API,
+        data: {
+          ...(prev.data || stageOneData),
+          waterAnalytics: waterRes.status === 'fulfilled' ? waterRes.value?.data : null,
+          users: usersRes.status === 'fulfilled' ? usersRes.value?.data?.users || [] : [],
+          incidents:
+            incRes.status === 'fulfilled'
+              ? (incRes.value?.data?.incidents || []).map(normalizeAdminIncident)
+              : [],
+          assignments:
+            asgRes.status === 'fulfilled' ? asgRes.value?.data?.assignments || [] : [],
+          bookings: bkRes.status === 'fulfilled' ? bkRes.value?.data?.bookings || [] : [],
+          activity: actRes.status === 'fulfilled' ? actRes.value?.data?.activity || [] : [],
+          pendingAi: aiRes.status === 'fulfilled' ? aiRes.value?.data?.analyses || [] : [],
+          readiness: readyRes.status === 'fulfilled' ? readyRes.value?.data : null,
+        },
+        error: null,
+        lastUpdated: new Date().toISOString(),
+      }));
     } catch (err) {
-      setState((prev) => toErrorState(prev, getUserErrorMessage(err)));
+      setState((prev) => toErrorState(err, prev));
     }
   }, []);
 

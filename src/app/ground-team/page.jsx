@@ -45,14 +45,21 @@ function GroundTeamOverviewContent() {
     setState((prev) => toLoadingState(prev));
     try {
       const [overviewRes, performanceRes, assignmentsRes, notificationsRes] =
-        await Promise.all([
+        await Promise.allSettled([
           analyticsService.getGroundTeamOverview(),
           analyticsService.getGroundTeamPerformance(),
           assignmentService.listAssignments(),
           notificationService.listNotifications({ limit: 3 }),
         ]);
 
-      const rawAssignments = assignmentsRes?.data?.assignments || [];
+      if (overviewRes.status === 'rejected' && assignmentsRes.status === 'rejected') {
+        throw overviewRes.reason;
+      }
+
+      const rawAssignments =
+        assignmentsRes.status === 'fulfilled'
+          ? assignmentsRes.value?.data?.assignments || []
+          : [];
       const normalizedTasks = rawAssignments.map(normalizeAssignmentRecord).filter(Boolean);
 
       setState({
@@ -60,14 +67,21 @@ function GroundTeamOverviewContent() {
         source: DATA_SOURCE.LIVE_API,
         error: null,
         data: {
-          overview: overviewRes?.data?.summary || {},
-          performance: performanceRes?.data?.performance || {},
+          overview:
+            overviewRes.status === 'fulfilled' ? overviewRes.value?.data?.summary || {} : {},
+          performance:
+            performanceRes.status === 'fulfilled'
+              ? performanceRes.value?.data?.performance || {}
+              : {},
           tasks: normalizedTasks,
-          notifications: notificationsRes?.data?.notifications || [],
+          notifications:
+            notificationsRes.status === 'fulfilled'
+              ? notificationsRes.value?.data?.notifications || []
+              : [],
         },
         lastUpdatedAt: new Date().toISOString(),
       });
-      await refreshUnreadCount();
+      refreshUnreadCount();
     } catch (err) {
       setState((prev) => toErrorState(err, prev));
     }
