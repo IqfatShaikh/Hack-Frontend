@@ -1,7 +1,7 @@
 :root {
-  /* Typography Stacks (Outfit Display + Plus Jakarta Sans UI + JetBrains Mono Telemetry) */
-  --font-inter: var(--font-jakarta-google), 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-poppins: var(--font-outfit-google), 'Outfit', var(--font-jakarta-google), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* Typography Stacks (Manrope Minimal Display + Inter UI + JetBrains Mono Telemetry) */
+  --font-inter: var(--font-jakarta-google), 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-poppins: var(--font-outfit-google), 'Manrope', var(--font-jakarta-google), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono-google), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Legacy CSS var aliases preserved cleanly */

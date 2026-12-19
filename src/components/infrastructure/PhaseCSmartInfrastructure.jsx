@@ -141,7 +141,43 @@ export function PhaseCSmartInfrastructure() {
         );
       }
 
+      if (transitionRef.current) {
+        const tCards = transitionRef.current.querySelectorAll('[data-transition-card]');
+        if (tCards.length) {
+          gsap.from(tCards, {
+            y: 22,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.09,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: transitionRef.current,
+              start: 'top 76%',
+              once: true,
+            },
+          });
+        }
+      }
+
       if (stageContainerRef.current) {
+        const metricCards = stageContainerRef.current.querySelectorAll('[data-metric-card]');
+        if (metricCards.length) {
+          gsap.from(metricCards, {
+            y: 20,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.06,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: metricCards[0],
+              start: 'top 86%',
+              once: true,
+            },
+          });
+        }
+
         ScrollTrigger.create({
           trigger: stageContainerRef.current,
           start: 'top 70%',
@@ -219,43 +255,52 @@ export function PhaseCSmartInfrastructure() {
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#5B9BD5]/40 bg-[#134074]/85 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#DCEAF7]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#5B9BD5]/40 bg-[#134074]/85 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DCEAF7]">
               <Waves className="h-3.5 w-3.5 text-[#5B9BD5]" />
               Scene 1 · Surface Intake to Underground Mains
             </span>
-            <h2 className="font-display text-2xl font-bold leading-tight text-white sm:text-4xl">
+            <h2 className="font-display text-2xl font-semibold leading-[1.16] tracking-[-0.025em] text-white sm:text-[2.25rem]">
               From Open Catchment Surface Into Monitored Distribution Mains
             </h2>
-            <p className="max-w-2xl text-sm leading-relaxed text-[#DCEAF7]/90 sm:text-base">
+            <p className="max-w-2xl font-sans text-[15px] leading-[1.68] text-[#DCEAF7]/85 sm:text-base">
               Moving below the reservoir surface, municipal treated water enters pressurized ductile-steel
               pipelines equipped with flange couplings, gate valves, and continuous AQUANEX sensor oversight.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/15 bg-[#071526]/75 p-4 backdrop-blur-sm">
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            <div
+              data-transition-card
+              className="rounded-2xl border border-white/15 bg-[#071526]/75 p-5 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#5B9BD5]/50"
+            >
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B9BD5]">
                 Intake &amp; Treatment
               </p>
-              <p className="mt-1 text-sm font-semibold text-white">Clarified Reservoir Supply</p>
+              <p className="mt-1.5 font-display text-sm font-semibold text-white">Clarified Reservoir Supply</p>
               <p className="mt-1 text-xs text-[#DCEAF7]/80">
                 Gravity-fed basins stabilized before transmission pumping.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-[#071526]/75 p-4 backdrop-blur-sm">
+            <div
+              data-transition-card
+              className="rounded-2xl border border-white/15 bg-[#071526]/75 p-5 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#5B9BD5]/50"
+            >
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B9BD5]">
                 Transmission Network
               </p>
-              <p className="mt-1 text-sm font-semibold text-white">Flanged Steel Mains</p>
+              <p className="mt-1.5 font-display text-sm font-semibold text-white">Flanged Steel Mains</p>
               <p className="mt-1 text-xs text-[#DCEAF7]/80">
                 Continuous pressure control across locality zone isolation valves.
               </p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-[#071526]/75 p-4 backdrop-blur-sm">
+            <div
+              data-transition-card
+              className="rounded-2xl border border-white/15 bg-[#071526]/75 p-5 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#5B9BD5]/50"
+            >
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B9BD5]">
                 Field Intelligence
               </p>
-              <p className="mt-1 text-sm font-semibold text-white">Early Seepage Localization</p>
+              <p className="mt-1.5 font-display text-sm font-semibold text-white">Early Seepage Localization</p>
               <p className="mt-1 text-xs text-[#DCEAF7]/80">
                 Clamp-on sensors and citizen logs coordinate targeted repairs.
               </p>
@@ -272,11 +317,11 @@ export function PhaseCSmartInfrastructure() {
         <div id="features" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-4 border-b border-white/15 pb-6 lg:flex-row lg:items-end">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#5B9BD5]">
+              <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5B9BD5]">
                 <Layers className="h-3.5 w-3.5" />
                 Smart Water Infrastructure Walkthrough
               </span>
-              <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-semibold leading-[1.16] tracking-[-0.025em] text-white sm:text-[2.1rem]">
                 Industrial Pipeline Inspection, Telemetry &amp; Leakage Response
               </h2>
             </div>
@@ -514,7 +559,8 @@ export function PhaseCSmartInfrastructure() {
               {DEMO_SENSOR_METRICS.map((metric) => (
                 <div
                   key={metric.label}
-                  className="flex flex-col justify-between rounded-2xl border border-[#B7C8E1] bg-[#F8FBFE] p-4"
+                  data-metric-card
+                  className="flex flex-col justify-between rounded-2xl border border-[#B7C8E1] bg-[#F8FBFE] p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#2E7CF6]/50 hover:bg-white hover:shadow-md"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wider text-[#38485D]">
@@ -525,7 +571,7 @@ export function PhaseCSmartInfrastructure() {
                     </span>
                   </div>
                   <div className="mt-2 flex items-baseline justify-between gap-2">
-                    <p className="font-display text-2xl font-bold text-[#0B2545]">{metric.value}</p>
+                    <p className="font-mono text-2xl font-semibold tabular-nums tracking-tight text-[#0B2545]">{metric.value}</p>
                     <Gauge className="h-4 w-4 text-[#5B9BD5]" />
                   </div>
                   <p className="mt-1.5 text-xs text-[#38485D]">{metric.note}</p>
