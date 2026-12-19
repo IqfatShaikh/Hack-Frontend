@@ -73,15 +73,6 @@ export const VOICE_ROLE_CAPABILITIES = Object.freeze({
       requiresConfirmation: false,
     },
     {
-      id: 'citizen-water-level',
-      label: 'Check Water Level',
-      description: 'View simulated locality overhead reservoir levels.',
-      suggestedPhrase: 'Check water level in my locality.',
-      iconName: 'Gauge',
-      route: '/citizen/water-level',
-      requiresConfirmation: false,
-    },
-    {
       id: 'citizen-nearby-reports',
       label: 'Nearby Reports',
       description: 'Browse sanitized water incident alerts near your locality.',

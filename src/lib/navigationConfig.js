@@ -72,7 +72,6 @@ export const ROLE_NAVIGATION = Object.freeze({
     { id: 'my-complaints', label: 'My Complaints', href: '/citizen/my-complaints', icon: ClipboardList },
     { id: 'nearby-reports', label: 'Nearby Reports', href: '/citizen/nearby-reports', icon: MapPin },
     { id: 'water-quality', label: 'Water Quality', href: '/citizen/water-quality', icon: Droplets },
-    { id: 'water-level', label: 'Water Level', href: '/citizen/water-level', icon: Gauge },
     { id: 'tanker-booking', label: 'Tanker Booking', href: '/citizen/tanker-booking', icon: Truck },
     { id: 'public-complaints', label: 'Public Complaints', href: '/citizen/public-complaints', icon: FileText },
     { id: 'notifications', label: 'Notifications', href: '/citizen/notifications', icon: Bell },

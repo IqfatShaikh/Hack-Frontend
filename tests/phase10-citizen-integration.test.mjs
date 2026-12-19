@@ -120,7 +120,6 @@ test('4. All Citizen pages use live services & DataStateView with zero localStor
     'src/app/citizen/my-complaints/[id]/page.jsx',
     'src/app/citizen/nearby-reports/page.jsx',
     'src/app/citizen/water-quality/page.jsx',
-    'src/app/citizen/water-level/page.jsx',
     'src/app/citizen/tanker-booking/page.jsx',
     'src/app/citizen/tanker-booking/[id]/page.jsx',
     'src/app/citizen/public-complaints/page.jsx',

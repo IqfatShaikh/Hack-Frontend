@@ -113,8 +113,8 @@ const CITIZEN_DEMO = (text) => {
       summaryCard: {
         title: 'Water Level Snapshot (SIMULATED)',
         items: ['Level: 34.5% (172.5 cm)', 'Status: WARNING (< 40%)', 'Updated: 11:35 UTC'],
-        routeHref: '/citizen/water-level',
-        routeLabel: 'View Water Level',
+        routeHref: '/citizen/water-quality',
+        routeLabel: 'View Water Telemetry',
       },
       followUps: ['Book a water tanker', 'Check water quality'],
     };

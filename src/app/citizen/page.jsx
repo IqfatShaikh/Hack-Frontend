@@ -469,12 +469,6 @@ function CitizenOverviewContent() {
               No active water-level reading available for {localityLabel}.
             </div>
           )}
-          <Link
-            href="/citizen/water-level"
-            className="mt-5 inline-block text-xs font-semibold text-[#134074] hover:underline"
-          >
-            View Level Details →
-          </Link>
         </Card>
 
         <Card className="p-5">
