@@ -25,18 +25,20 @@ export default function UnifiedLoginPage() {
         }
       }
 
-      try {
-        const res = await authService.refreshToken(undefined, { sessionStore: authSession });
-        if (!active) return;
-        const role = String(res?.data?.user?.role || '').toUpperCase();
-        const target = ROLE_DASHBOARD_ROUTES[role];
-        if (target) {
-          router.replace(target);
-          return;
+      if (snap.hasRefreshToken) {
+        try {
+          const res = await authService.refreshToken(undefined, { sessionStore: authSession });
+          if (!active) return;
+          const role = String(res?.data?.user?.role || '').toUpperCase();
+          const target = ROLE_DASHBOARD_ROUTES[role];
+          if (target) {
+            router.replace(target);
+            return;
+          }
+        } catch {
+          if (!active) return;
+          authSession.clearSession({ expired: false });
         }
-      } catch {
-        if (!active) return;
-        authSession.clearSession({ expired: false });
       }
 
       if (active) {
